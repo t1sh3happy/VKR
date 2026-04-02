@@ -1,0 +1,41 @@
+services:
+
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: feedback_db
+      POSTGRES_USER: feedback_user
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-feedback_pass}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U feedback_user -d feedback_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  feedback-system:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data/logs:/app/data/logs
+    env_file:
+      - .env
+    environment:
+      - DATABASE_URL=postgresql+asyncpg://feedback_user:${POSTGRES_PASSWORD:-feedback_pass}@db:5432/feedback_db
+      - LOG_LEVEL=INFO
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+volumes:
+  pg_data:

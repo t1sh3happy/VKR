@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Анализ обратной связи{% endblock %}
+{% block content %}
+<h4 class="mb-4">📝 Анализ обратной связи</h4>
+
+<div class="row g-3 mb-4">
+  <!-- Тональность по времени -->
+  <div class="col-md-8">
+    <div class="card p-3">
+      <h6 class="text-muted mb-3">Динамика тональности</h6>
+      <div id="chart_sentiment_time"></div>
+    </div>
+  </div>
+  <!-- Распределение тональности -->
+  <div class="col-md-4">
+    <div class="card p-3">
+      <h6 class="text-muted mb-3">Распределение</h6>
+      <div id="chart_pie"></div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <!-- Ключевые слова -->
+  <div class="col-md-6">
+    <div class="card p-3">
+      <h6 class="text-muted mb-3">Ключевые слова (последний опрос)</h6>
+      <div id="chart_keywords"></div>
+    </div>
+  </div>
+  <!-- Темы -->
+  <div class="col-md-6">
+    <div class="card p-3">
+      <h6 class="text-muted mb-3">Тематическое моделирование</h6>
+      {% if topics %}
+        {% for topic in topics %}
+        <div class="mb-2 p-2 bg-light rounded">
+          <div class="fw-semibold">{{ topic.label }}</div>
+          <div class="text-muted small">{{ topic.keywords[:5] | join(', ') }}</div>
+          <div class="progress mt-1" style="height:6px">
+            <div class="progress-bar" style="width:{{ (topic.doc_count / total_docs * 100)|int }}%"></div>
+          </div>
+          <div class="text-muted small mt-1">{{ topic.doc_count }} ответов</div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <p class="text-muted">Недостаточно данных для тематического моделирования.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- Таблица ответов -->
+<div class="card p-3">
+  <h6 class="text-muted mb-3">Текстовые ответы (последний опрос)</h6>
+  <table class="table table-sm table-hover">
+    <thead><tr><th>Тональность</th><th>Ответ</th></tr></thead>
+    <tbody>
+    {% for r in text_responses %}
+    <tr>
+      <td>
+        {% if r.sentiment == 'positive' %}<span class="badge bg-success">+</span>
+        {% elif r.sentiment == 'negative' %}<span class="badge bg-danger">−</span>
+        {% else %}<span class="badge bg-secondary">○</span>{% endif %}
+      </td>
+      <td>{{ r.text }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<script>
+Plotly.newPlot('chart_sentiment_time', {{ sentiment_time_chart | safe }}.data,
+  {{ sentiment_time_chart | safe }}.layout, {responsive:true, displayModeBar:false});
+Plotly.newPlot('chart_pie', {{ pie_chart | safe }}.data,
+  {{ pie_chart | safe }}.layout, {responsive:true, displayModeBar:false});
+Plotly.newPlot('chart_keywords', {{ keywords_chart | safe }}.data,
+  {{ keywords_chart | safe }}.layout, {responsive:true, displayModeBar:false});
+</script>
+{% endblock %}

@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Обзор — Team Feedback{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4 class="mb-0">Обзор</h4>
+  <span class="text-muted small">Команда: <b>{{ team_name }}</b></span>
+</div>
+
+<!-- Метрики -->
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="card metric-card p-3">
+      <div class="metric-value">{{ metrics.completed_surveys }}</div>
+      <div class="metric-label">Завершено опросов</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card metric-card p-3" style="border-color:#198754">
+      <div class="metric-value text-success">{{ "%.2f"|format(metrics.avg_score) }}</div>
+      <div class="metric-label">Средняя оценка</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card metric-card p-3" style="border-color:#dc3545">
+      <div class="metric-value text-danger">{{ metrics.open_incidents }}</div>
+      <div class="metric-label">Открытых инцидентов</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card metric-card p-3" style="border-color:#fd7e14">
+      <div class="metric-value text-warning">{{ metrics.anomaly_count }}</div>
+      <div class="metric-label">Аномалий за 30 дней</div>
+    </div>
+  </div>
+</div>
+
+<!-- Тренд средней оценки -->
+<div class="row g-3 mb-4">
+  <div class="col-md-8">
+    <div class="card p-3">
+      <h6 class="text-muted mb-3">Динамика средней оценки</h6>
+      <div id="chart_trend"></div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card p-3">
+      <h6 class="text-muted mb-3">Тональность (последний опрос)</h6>
+      <div id="chart_sentiment"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Последние аномалии -->
+{% if anomalies %}
+<div class="card p-3 mb-4">
+  <h6 class="text-muted mb-3">⚠️ Последние аномалии</h6>
+  <table class="table table-sm">
+    <thead><tr><th>Опрос #</th><th>Дата</th><th>Причина</th></tr></thead>
+    <tbody>
+    {% for a in anomalies %}
+    <tr>
+      <td>#{{ a.session_id }}</td>
+      <td>{{ a.analyzed_at.strftime('%d.%m.%Y %H:%M') }}</td>
+      <td>
+        {% for r in a.reasons %}
+        <span class="anomaly-badge">{{ r.code }}</span>
+        {% endfor %}
+      </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+<script>
+const trend = {{ trend_chart | safe }};
+Plotly.newPlot('chart_trend', trend.data, trend.layout, {responsive:true, displayModeBar:false});
+
+const sent = {{ sentiment_chart | safe }};
+Plotly.newPlot('chart_sentiment', sent.data, sent.layout, {responsive:true, displayModeBar:false});
+</script>
+{% endblock %}

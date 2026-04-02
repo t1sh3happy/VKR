@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Дежурства{% endblock %}
+{% block content %}
+<h4 class="mb-4">🔄 Дежурства</h4>
+
+<!-- Текущие назначения -->
+<div class="card p-3 mb-4">
+  <h6 class="text-muted mb-3">Текущие дежурные</h6>
+  <div class="row g-3">
+    {% for duty in duties %}
+    <div class="col-md-4">
+      <div class="card border p-3">
+        <div class="fw-semibold">{{ duty.name }}</div>
+        <div class="text-muted small mb-2">{{ duty.algorithm }} | {{ duty.schedule_mode }}</div>
+        <div class="d-flex align-items-center gap-2">
+          <div class="rounded-circle bg-primary d-flex align-items-center justify-content-center"
+               style="width:36px;height:36px;color:white;font-weight:700">
+            {{ duty.assignee_name[0].upper() if duty.assignee_name else '?' }}
+          </div>
+          <div>{{ duty.assignee_name or 'Не назначен' }}</div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-6">
+    <div class="card p-3">
+      <h6 class="text-muted mb-3">Распределение нагрузки</h6>
+      <div id="chart_fairness"></div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card p-3">
+      <h6 class="text-muted mb-3">История ротаций</h6>
+      <table class="table table-sm">
+        <thead><tr><th>Дежурство</th><th>Дежурный</th><th>Дата</th></tr></thead>
+        <tbody>
+        {% for r in rotation_history %}
+        <tr>
+          <td>{{ r.duty_name }}</td>
+          <td>{{ r.assignee_name }}</td>
+          <td>{{ r.assigned_at.strftime('%d.%m.%Y') }}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+Plotly.newPlot('chart_fairness', {{ fairness_chart | safe }}.data,
+  {{ fairness_chart | safe }}.layout, {responsive:true, displayModeBar:false});
+</script>
+{% endblock %}

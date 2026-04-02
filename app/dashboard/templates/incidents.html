@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Инциденты{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4 class="mb-0">🔴 Инциденты</h4>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-6">
+    <div class="card p-3">
+      <h6 class="text-muted mb-3">По статусу</h6>
+      <div id="chart_by_status"></div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card p-3">
+      <h6 class="text-muted mb-3">По приоритету</h6>
+      <div id="chart_by_priority"></div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-12">
+    <div class="card p-3">
+      <h6 class="text-muted mb-3">Динамика создания и закрытия</h6>
+      <div id="chart_timeline"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Таблица открытых инцидентов -->
+<div class="card p-3">
+  <h6 class="text-muted mb-3">Открытые инциденты</h6>
+  <table class="table table-sm table-hover">
+    <thead>
+      <tr><th>#</th><th>Название</th><th>Категория</th><th>Приоритет</th>
+          <th>Статус</th><th>SLA-дедлайн</th></tr>
+    </thead>
+    <tbody>
+    {% for inc in open_incidents %}
+    <tr class="{% if inc.is_overdue %}table-danger{% endif %}">
+      <td>{{ inc.id }}</td>
+      <td>{{ inc.title }}</td>
+      <td>{{ inc.category }}</td>
+      <td>
+        {% set p_colors = {'low':'success','medium':'warning','high':'danger','critical':'dark'} %}
+        <span class="badge bg-{{ p_colors.get(inc.priority, 'secondary') }}">{{ inc.priority }}</span>
+      </td>
+      <td>{{ inc.status }}</td>
+      <td>{{ inc.sla_deadline.strftime('%d.%m %H:%M') if inc.sla_deadline else '—' }}
+          {% if inc.is_overdue %}<span class="badge bg-danger ms-1">Просрочен</span>{% endif %}
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="6" class="text-center text-muted">Открытых инцидентов нет ✅</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<script>
+Plotly.newPlot('chart_by_status',   {{ status_chart | safe }}.data,   {{ status_chart | safe }}.layout,   {responsive:true,displayModeBar:false});
+Plotly.newPlot('chart_by_priority', {{ priority_chart | safe }}.data, {{ priority_chart | safe }}.layout, {responsive:true,displayModeBar:false});
+Plotly.newPlot('chart_timeline',    {{ timeline_chart | safe }}.data,  {{ timeline_chart | safe }}.layout,  {responsive:true,displayModeBar:false});
+</script>
+{% endblock %}
