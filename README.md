@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Team Feedback System
 
 Система автоматизации сбора обратной связи для малых IT-команд через Telegram.
@@ -157,3 +158,7 @@ pytest --cov=app --cov-report=term-missing
 
 ## Лицензия
 MIT
+=======
+# VKR
+feedback_system
+>>>>>>> 42493a0f1d0c7074043c3aff469425735eae85c7
