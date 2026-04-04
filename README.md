@@ -142,7 +142,7 @@ feedback_system/
 | `TELEGRAM_BOT_TOKEN` | ✅ | Токен от @BotFather |
 | `ANONYMIZATION_SECRET` | ✅ | Секрет SHA-256 (≥32 символа) |
 | `JWT_SECRET_KEY` | ✅ | Секрет JWT (≥32 символа) |
-| `DATABASE_URL` | — | SQLite по умолчанию |
+| `DATABASE_URL` | — | PostgreSQL по умолчанию |
 | `ANOMALY_NEGATIVE_THRESHOLD` | — | Порог негатива (0.4) |
 | `ANOMALY_SCORE_THRESHOLD` | — | Порог падения оценки (1.0σ) |
 | `DEBUG` | — | true для /docs (false) |
@@ -156,9 +156,3 @@ pip install -r requirements.txt
 pytest --cov=app --cov-report=term-missing
 ```
 
-## Лицензия
-MIT
-=======
-# VKR
-feedback_system
->>>>>>> 42493a0f1d0c7074043c3aff469425735eae85c7
